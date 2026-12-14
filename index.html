@@ -362,8 +362,8 @@
                         </div>
                     </div>
 
-                    <!-- 3. سنة الميلاد -->
-                    <div class="flip-card h-full" data-card-id="birthYear">
+                    <!-- 3. تاريخ الميلاد -->
+                    <div class="flip-card h-full" data-card-id="birthDate">
                         <div class="flip-card-inner h-full">
                             <div class="flip-face flip-face-front h-full"></div>
                             <div
@@ -376,7 +376,7 @@
                                                 <span class="material-symbols-outlined text-title-lg"
                                                     aria-hidden="true">cake</span>
                                             </span>
-                                            <h3 class="font-title text-title-lg text-on-surface">سنة الميلاد</h3>
+                                            <h3 class="font-title text-title-lg text-on-surface">تاريخ الميلاد</h3>
                                         </div>
                                         <button type="button" data-action="cancel" aria-label="إغلاق البطاقة"
                                             class="w-9 h-9 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors">
@@ -386,12 +386,11 @@
                                     </header>
 
                                     <label class="w-full flex flex-col gap-gutter-xs">
-                                        <span class="font-label text-label-lg text-on-surface">أدخل سنة الميلاد</span>
-                                        <input type="number" name="birthYear" min="1960" max="2015" inputmode="numeric"
-                                            placeholder="مثال: 2003"
+                                        <span class="font-label text-label-lg text-on-surface">اختر تاريخ الميلاد</span>
+                                        <input type="date" name="birthDate" min="1960-01-01" max="2015-12-31"
                                             class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-low px-gutter-md py-2.5 font-body text-body-lg text-on-surface tabular-nums placeholder:text-on-surface-variant focus:border-brand-purple focus:bg-surface-container-lowest focus:ring-2 focus:ring-brand-purple/20 focus:outline-none">
-                                        <span class="font-label text-label-sm text-on-surface-variant">سنة ميلادية بين
-                                            1960 و 2015</span>
+                                        <span class="font-label text-label-sm text-on-surface-variant">اليوم والشهر وسنة
+                                            الميلاد (1960 - 2015)</span>
                                     </label>
                                     <p class="error-msg hidden font-label text-label-sm text-error" role="alert"></p>
                                 </div>
@@ -959,7 +958,7 @@
         const CARD_META = {
             fullName: { number: '01', title: 'الاسم الثلاثي', icon: 'badge' },
             lastName: { number: '02', title: 'اللقب', icon: 'person' },
-            birthYear: { number: '03', title: 'سنة الميلاد', icon: 'cake' },
+            birthDate: { number: '03', title: 'تاريخ الميلاد', icon: 'cake' },
             birthPlace: { number: '04', title: 'مكان الميلاد', icon: 'location_on' },
             universityInfo: { number: '05', title: 'المسار الجامعي', icon: 'account_balance' },
             residence: { number: '06', title: 'إقامة في المدينة', icon: 'home' },
@@ -1116,7 +1115,7 @@
             const saved = formState[id];
             if (!saved) return;
 
-            if (id === 'fullName' || id === 'lastName' || id === 'birthYear' || id === 'birthPlace' || id === 'podiumTopic' || id === 'notes') {
+            if (id === 'fullName' || id === 'lastName' || id === 'birthDate' || id === 'birthPlace' || id === 'podiumTopic' || id === 'notes') {
                 const input = cardEl.querySelector(`[name="${id}"]`);
                 if (input) input.value = saved.raw || '';
             } else if (id === 'universityInfo') {
@@ -1170,13 +1169,13 @@
                 formState.lastName = { raw: val, display: val };
             }
 
-            else if (id === 'birthYear') {
-                const raw = cardEl.querySelector('[name="birthYear"]').value.trim();
-                const year = parseInt(raw, 10);
-                if (!/^\d{4}$/.test(raw) || year < 1960 || year > 2015) {
-                    return showError(cardEl, 'يرجى إدخال سنة ميلاد صحيحة مكونة من 4 أرقام (1960 - 2015).');
+            else if (id === 'birthDate') {
+                const raw = cardEl.querySelector('[name="birthDate"]').value.trim();
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(raw) || raw < '1960-01-01' || raw > '2015-12-31') {
+                    return showError(cardEl, 'يرجى اختيار تاريخ ميلاد صحيح بين 1960 و 2015.');
                 }
-                formState.birthYear = { raw: String(year), display: `${year} م` };
+                const [y, m, d] = raw.split('-');
+                formState.birthDate = { raw, display: `${d}/${m}/${y}` };
             }
 
             else if (id === 'birthPlace') {
@@ -1398,7 +1397,7 @@
                 timestamp: new Date().toISOString(),
                 fullName: formState.fullName.raw,
                 lastName: formState.lastName.raw,
-                birthYear: formState.birthYear.raw,
+                birthDate: formState.birthDate.raw,
                 birthPlace: formState.birthPlace.raw,
                 universityName: formState.universityInfo.universityName,
                 universityMajor: formState.universityInfo.universityMajor,
@@ -1474,7 +1473,7 @@
                     formState = {};
                     residenceChoice = '';
                     localStorage.removeItem(STORAGE_KEY);
-                    document.querySelectorAll('input[type="text"], input[type="number"], input[type="tel"], input[type="email"], textarea, select').forEach(el => el.value = '');
+                    document.querySelectorAll('input[type="text"], input[type="number"], input[type="date"], input[type="tel"], input[type="email"], textarea, select').forEach(el => el.value = '');
                     document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(el => el.checked = false);
                     document.querySelectorAll('.flip-card').forEach(c => {
                         c.classList.remove('is-flipped');
