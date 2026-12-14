@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>استمارة منبر الطالب التفاعلية</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-purple': '#7B1FA2',
+                        'on-brand-purple': '#FFFFFF',
+                        'brand-green': '#4CAF50',
+                        'on-brand-green': '#002204',
+                        'primary': '#5E0081',
+                        'on-primary': '#FFFFFF',
+                        'primary-container': '#7B1FA2',
+                        'on-primary-container': '#FFFFFF',
+                        'primary-soft': '#F8D8FF',
+                        'on-primary-soft': '#320047',
+                        'secondary': '#006E1C',
+                        'on-secondary': '#FFFFFF',
+                        'secondary-container': '#91F78E',
+                        'on-secondary-container': '#00390A',
+                        'secondary-soft': '#E8F5E9',
+                        'on-secondary-soft': '#00390A',
+                        'error': '#BA1A1A',
+                        'on-error': '#FFFFFF',
+                        'error-container': '#FFDAD5',
+                        'on-error-container': '#930009',
+                        'surface': '#FDF8FF',
+                        'surface-dim': '#DDD8E3',
+                        'surface-bright': '#FFFFFF',
+                        'surface-container-lowest': '#FFFFFF',
+                        'surface-container-low': '#F7F1FC',
+                        'surface-container': '#F1ECF7',
+                        'surface-container-high': '#EBE6F1',
+                        'surface-container-highest': '#E6E0EB',
+                        'on-surface': '#1C1B22',
+                        'on-surface-variant': '#4E4351',
+                        'outline': '#807382',
+                        'outline-variant': '#D2C1D3',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'DEFAULT': '10px',
+                        'md': '14px',
+                        'lg': '20px',
+                        'xl': '28px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '48px',
+                        'page-margin': '24px',
+                    },
+                    fontFamily: {
+                        'display': ['"Cairo"', 'sans-serif'],
+                        'headline': ['"Cairo"', 'sans-serif'],
+                        'title': ['"Cairo"', 'sans-serif'],
+                        'body': ['"Cairo"', 'sans-serif'],
+                        'label': ['"Cairo"', 'sans-serif'],
+                    },
+                    fontSize: {
+                        'display-lg': ['40px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '800' }],
+                        'display-lg-mobile': ['26px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '800' }],
+                        'headline-lg': ['26px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+                        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+                        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+                        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+                        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+                        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+                        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '150ms',
+                        'card-flip': '500ms',
+                        'surface-enter': '250ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'card-flip': 'cubic-bezier(0.22, 1, 0.36, 1)',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                    },
+                },
+            },
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+        rel="stylesheet">
+    <style>
+        .material-symbols-outlined {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+
+        /* 3D Flip Card Architecture */
+        .flip-card {
+            perspective: 1200px;
+            min-height: 230px;
+        }
+
+        .flip-card-inner {
+            display: grid;
+            transform-style: preserve-3d;
+            transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .flip-card.is-flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-face {
+            grid-column: 1 / -1;
+            grid-row: 1 / -1;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            transition: visibility 0s linear 250ms;
+        }
+
+        .flip-face-back {
+            transform: rotateY(180deg);
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .flip-card.is-flipped .flip-face-front {
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .flip-card.is-flipped .flip-face-back {
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        /* Geometric pattern for face-down cards */
+        .card-pattern {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1.2px, transparent 1.2px);
+            background-size: 16px 16px;
+        }
+
+        /* Custom Scrollbar for Hobby list */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background-color: #D2C1D3;
+            border-radius: 9999px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .flip-card-inner {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-soft selection:text-on-primary-soft">
+    <div class="min-h-screen flex flex-col">
+
+        <!-- Top Navigation / Header -->
+        <header
+            class="sticky top-0 z-30 bg-surface-container-lowest/95 backdrop-blur-md border-b border-outline-variant shadow-xs">
+            <div
+                class="max-w-6xl mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-3 sm:py-gutter-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center justify-between sm:justify-start gap-gutter-md">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-10 h-10 sm:w-11 sm:h-11 rounded-md bg-brand-purple text-on-brand-purple flex items-center justify-center shadow-sm shrink-0">
+                            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">school</span>
+                        </div>
+                        <div>
+                            <h1 class="font-headline text-title-lg sm:text-headline-md text-on-surface leading-tight">
+                                استمارة منبر الطالب</h1>
+                            <p class="font-body text-label-sm sm:text-body-md text-on-surface-variant">بطاقات تفاعلية
+                                لتسجيل بياناتك ومشاركتك</p>
+                        </div>
+                    </div>
+
+                    <!-- Reset Button (Mobile) -->
+                    <button type="button" id="reset-all-btn" title="مسح جميع الإجابات"
+                        class="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-DEFAULT text-error bg-error-container/40 hover:bg-error-container font-label text-label-sm transition-colors">
+                        <span class="material-symbols-outlined text-base">restart_alt</span>
+                        <span>إعادة ضبط</span>
+                    </button>
+                </div>
+
+                <!-- Live Progress Indicator (11 Cards) -->
+                <div
+                    class="flex items-center gap-3 bg-surface-container-low border border-outline-variant rounded-md px-3.5 py-2 sm:min-w-[280px]">
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between gap-gutter-sm mb-1">
+                            <span class="font-label text-label-sm text-on-surface-variant">تقدم التعبئة</span>
+                            <span id="progress-text" class="font-label text-label-lg text-primary tabular-nums">0 من
+                                11</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-surface-container-highest overflow-hidden"
+                            role="progressbar" aria-valuemin="0" aria-valuemax="11" aria-valuenow="0"
+                            id="progress-bar-container">
+                            <div id="progress-bar-fill"
+                                class="h-full rounded-full bg-brand-green transition-all duration-300 ease-out"
+                                style="width: 0%;"></div>
+                        </div>
+                    </div>
+                    <span id="progress-percent"
+                        class="font-label text-label-lg text-secondary tabular-nums min-w-[38px] text-left">0%</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main
+            class="flex-1 max-w-6xl w-full mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-gutter-lg sm:py-gutter-xl flex flex-col gap-gutter-lg sm:gap-gutter-xl">
+
+            <!-- Hero / Instructions Banner -->
+            <section
+                class="rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md sm:p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+                <div class="max-w-prose">
+                    <h2 class="font-display text-headline-md sm:text-headline-lg text-on-surface text-balance mb-1">
+                        اضغط على كل بطاقة لقلبها وتسجيل إجابتك
+                    </h2>
+                    <p class="font-body text-body-md sm:text-body-lg text-on-surface-variant text-pretty">
+                        عند حفظ الإجابة تعود البطاقة مقلوبة إلى مكانها مع إظهار السؤال وإجابتك بوضوح، ويمكنك الضغط عليها
+                        مجدداً للتعديل في أي وقت.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <span
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-purple text-on-brand-purple font-label text-label-sm shadow-2xs">
+                        <span class="material-symbols-outlined text-base" aria-hidden="true">touch_app</span>
+                        <span>بطاقة مغلقة</span>
+                    </span>
+                    <span
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary-soft border border-brand-green text-on-secondary-soft font-label text-label-sm">
+                        <span class="material-symbols-outlined text-base text-secondary"
+                            style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
+                        <span>مكتملة وقابلة للتعديل</span>
+                    </span>
+                </div>
+            </section>
+
+            <!-- Interactive Flip Cards Grid -->
+            <section aria-label="بطاقات البيانات المطلوبة">
+                <div id="cards-grid"
+                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md sm:gap-gutter-lg items-stretch">
+
+                    <!-- 1. الاسم الثلاثي -->
+                    <div class="flip-card h-full" data-card-id="fullName">
+                        <div class="flip-card-inner h-full">
+                            <div class="flip-face flip-face-front h-full"></div>
+                            <div
+                                class="flip-face flip-face-back h-full rounded-lg bg-surface-container-lowest border-2 border-brand-purple p-gutter-lg shadow-lg flex flex-col justify-between gap-gutter-md">
+                                <div class="flex flex-col gap-gutter-md">
+                                    <header class="flex items-center justify-between gap-gutter-sm">
+                                        <div class="flex items-center gap-gutter-sm">
+                                            <span
+                                                class="w-9 h-9 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center shrink-0">
+                                                <span class="material-symbols-outlined text-title-lg"
+                                                    aria-hidden="true">badge</span>
+                                            </span>
+                                            <h3 class="font-title text-title-lg text-on-surface">الاسم الثلاثي</h3>
+                                        </div>
+                                        <button type="button" data-action="cancel" aria-label="إغلاق البطاقة"
+                                            class="w-9 h-9 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors">
+                                            <span class="material-symbols-outlined text-title-md"
+                                                aria-hidden="true">close</span>
+                                        </button>
+                                    </header>
+
+                                    <label class="w-full flex flex-col gap-gutter-xs">
+                                        <span class="font-label text-label-lg text-on-surface">اكتب اسمك الثلاثي
+                                            كاملاً</span>
+                                        <input type="text" name="fullName" maxlength="80"
+                                            placeholder="مثال: أحمد محمد الأمين" autocomplete="name"
+                                            class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-low px-gutter-md py-2.5 font-body text-body-lg text-on-surface placeholder:text-on-surface-variant focus:border-brand-purple focus:bg-surface-container-lowest focus:ring-2 focus:ring-brand-purple/20 focus:outline-none">
+                                        <span class="font-label text-label-sm text-on-surface-variant">الاسم الأول واسم
+                                            الأب والجد بدون اللقب</span>
+                                    </label>
+                                    <p class="error-msg hidden font-label text-label-sm text-error" role="alert"></p>
+                                </div>
+
+                                <footer class="pt-gutter-sm border-t border-outline-variant">
+                                    <button type="button" data-action="save"
+                                        class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md bg-brand-purple text-on-brand-purple font-label text-label-lg hover:bg-primary active:scale-[0.99] transition-all">
+                                        <span class="material-symbols-outlined text-title-md"
+                                            aria-hidden="true">check</span>
+                                        <span>حفظ الإجابة</span>
+                                    </button>
+                                </footer>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. اللقب -->
+                    <div class="flip-card h-full" data-card-id="lastName">
+                        <div class="flip-card-inner h-full">
+                            <div class="flip-face flip-face-front h-full"></div>
+                            <div
+                                class="flip-face flip-face-back h-full rounded-lg bg-surface-container-lowest border-2 border-brand-purple p-gutter-lg shadow-lg flex flex-col justify-between gap-gutter-md">
+                                <div class="flex flex-col gap-gutter-md">
+                                    <header class="flex items-center justify-between gap-gutter-sm">
+                                        <div class="flex items-center gap-gutter-sm">
+                                            <span
+                                                class="w-9 h-9 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center shrink-0">
+                                                <span class="material-symbols-outlined text-title-lg"
+                                                    aria-hidden="true">person</span>
+                                            </span>
+                                            <h3 class="font-title text-title-lg text-on-surface">اللقب</h3>
+                                        </div>
+                                        <button type="button" data-action="cancel" aria-label="إغلاق البطاقة"
+                                            class="w-9 h-9 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors">
+                                            <span class="material-symbols-outlined text-title-md"
+                                                aria-hidden="true">close</span>
+                                        </button>
+                                    </header>
+
+                                    <label class="w-full flex flex-col gap-gutter-xs">
+                                        <span class="font-label text-label-lg text-on-surface">اسم العائلة أو
+                                            اللقب</span>
+                                        <input type="text" name="lastName" maxlength="50" placeholder="مثال: بن علي"
+                                            autocomplete="family-name"
+                                            class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-low px-gutter-md py-2.5 font-body text-body-lg text-on-surface placeholder:text-on-surface-variant focus:border-brand-purple focus:bg-surface-container-lowest focus:ring-2 focus:ring-brand-purple/20 focus:outline-none">
+                                        <span class="font-label text-label-sm text-on-surface-variant">كما هو مسجل في
+                                            الوثائق الرسمية</span>
+                                    </label>
+                                    <p class="error-msg hidden font-label text-label-sm text-error" role="alert"></p>
+                                </div>
+
+                                <footer class="pt-gutter-sm border-t border-outline-variant">
+                                    <button type="button" data-action="save"
+                                        class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md bg-brand-purple text-on-brand-purple font-label text-label-lg hover:bg-primary active:scale-[0.99] transition-all">
+                                        <span class="material-symbols-outlined text-title-md"
+                                            aria-hidden="true">check</span>
+                                        <span>حفظ الإجابة</span>
+                                    </button>
+                                </footer>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. سنة الميلاد -->
+                    <div class="flip-card h-full" data-card-id="birthYear">
+                        <div class="flip-card-inner h-full">
+                            <div class="flip-face flip-face-front h-full"></div>
+                            <div
+                                class="flip-face flip-face-back h-full rounded-lg bg-surface-container-lowest border-2 border-brand-purple p-gutter-lg shadow-lg flex flex-col justify-between gap-gutter-md">
+                                <div class="flex flex-col gap-gutter-md">
+                                    <header class="flex items-center justify-between gap-gutter-sm">
+                                        <div class="flex items-center gap-gutter-sm">
+                                            <span
+                                                class="w-9 h-9 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center shrink-0">
+                                                <span class="material-symbols-outlined text-title-lg"
+                                                    aria-hidden="true">cake</span>
+                                            </span>
+                                            <h3 class="font-title text-title-lg text-on-surface">سنة الميلاد</h3>
+                                        </div>
+                                        <button type="button" data-action="cancel" aria-label="إغلاق البطاقة"
+                                            class="w-9 h-9 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors">
+                                            <span class="material-symbols-outlined text-title-md"
+                                                aria-hidden="true">close</span>
+                                        </button>
+                                    </header>
+
+                                    <label class="w-full flex flex-col gap-gutter-xs">
+                                        <span class="font-label text-label-lg text-on-surface">أدخل سنة الميلاد</span>
+                                        <input type="number" name="birthYear" min="1960" max="2015" inputmode="numeric"
+                                            placeholder="مثال: 2003"
+                                            class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-low px-gutter-md py-2.5 font-body text-body-lg text-on-surface tabular-nums placeholder:text-on-surface-variant focus:border-brand-purple focus:bg-surface-container-lowest focus:ring-2 focus:ring-brand-purple/20 focus:outline-none">
+                                        <span class="font-label text-label-sm text-on-surface-variant">سنة ميلادية بين
+                                            1960 و 2015</span>
+                                    </label>
+                                    <p class="error-msg hidden font-label text-label-sm text-error" role="alert"></p>
+                                </div>
+
+                                <footer class="pt-gutter-sm border-t border-outline-variant">
+                                    <button type="button" data-action="save"
+                                        class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md bg-brand-purple text-on-brand-purple font-label text-label-lg hover:bg-primary active:scale-[0.99] transition-all">
+                                        <span class="material-symbols-outlined text-title-md"
+                                            aria-hidden="true">check</span>
+                                        <span>حفظ الإجابة</span>
+                                    </button>
+                                </footer>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. مكان الميلاد -->
+                    <div class="flip-card h-full" data-card-id="birthPlace">
+                        <div class="flip-card-inner h-full">
+                            <div class="flip-face flip-face-front h-full"></div>
+                            <div
+                                class="flip-face flip-face-back h-full rounded-lg bg-surface-container-lowest border-2 border-brand-purple p-gutter-lg shadow-lg flex flex-col justify-between gap-gutter-md">
+                                <div class="flex flex-col gap-gutter-md">
+                                    <header class="flex items-center justify-between gap-gutter-sm">
+                                        <div class="flex items-center gap-gutter-sm">
+                                            <span
+                                                class="w-9 h-9 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center shrink-0">
+                                                <span class="material-symbols-outlined text-title-lg"
+                                                    aria-hidden="true">location_on</span>
+                                            </span>
+                                            <h3 class="font-title text-title-lg text-on-surface">مكان الميلاد</h3>
+                                        </div>
+                                        <button type="button" data-action="cancel" aria-label="إغلاق البطاقة"
+                                            class="w-9 h-9 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors">
+                                            <span class="material-symbols-outlined text-title-md"
+                                                aria-hidden="true">close</span>
+                                        </button>
+                                    </header>
+
+                                    <label class="w-full flex flex-col gap-gutter-xs">
+                                        <span class="font-label text-label-lg text-on-surface">المدينة أو الولاية</span>
+                                        <input type="text" name="birthPlace" maxlength="60" placeholder="مثال: باتنة"
+                                            class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-low px-gutter-md py-2.5 font-body text-body-lg text-on-surface placeholder:text-on-surface-variant focus:border-brand-purple focus:bg-surface-container-lowest focus:ring-2 focus:ring-brand-purple/20 focus:outline-none">
+                                        <span class="font-label text-label-sm text-on-surface-variant">اذكر مكان الميلاد
+                                            بوضوح</span>
+                                    </label>
+                                    <p class="error-msg hidden font-label text-label-sm text-error" role="alert"></p>
+                                </div>
+
+                                <footer class="pt-gutter-sm border-t border-outline-variant">
+                                    <button type="button" data-action="save"
+                                        class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md bg-brand-purple text-on-brand-purple font-label text-label-lg hover:bg-primary active:scale-[0.99] transition-all">
+                                        <span class="material-symbols-outlined text-title-md"
+                                            aria-hidden="true">check</span>
+                                        <span>حفظ الإجابة</span>
+                                    </button>
+                                </footer>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. المسار الجامعي -->
+                    <div class="flip-card h-full" data-card-id="universityInfo">
+                        <div class="flip-card-inner h-full">
+                            <div class="flip-face flip-face-front h-full"></div>
+                            <div
+                                class="flip-face flip-face-back h-full rounded-lg bg-surface-container-lowest border-2 border-brand-purple p-gutter-lg shadow-lg flex flex-col justify-between gap-gutter-md">
+                                <div class="flex flex-col gap-gutter-sm">
+                                    <header class="flex items-center justify-between gap-gutter-sm">
+                                        <div class="flex items-center gap-gutter-sm">
+                                            <span
+                                                class="w-9 h-9 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center shrink-0">
+                                                <span class="material-symbols-outlined text-title-lg"
+                                                    aria-hidden="true">account_balance</span>
+                                            </span>
+                                            <h3 class="font-title text-title-lg text-on-surface">المسار الجامعي</h3>
+                                        </div>
+                                        <button type="button" data-action="cancel" aria-label="إغلاق البطاقة"
+                                            class="w-9 h-9 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors">
+                                            <span class="material-symbols-outlined text-title-md"
+                                                aria-hidden="true">close</span>
+                                        </button>
+                                    </header>
+
+                                    <label class="w-full flex flex-col gap-1">
+                                        <span class="font-label text-label-sm text-on-surface">اسم الجامعة</span>
+                                        <input type="text" name="universityName" maxlength="80"
+                                            placeholder="مثال: جامعة باتنة 1"
+                                            class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-low px-3 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-brand-purple focus:bg-surface-container-lowest focus:ring-2 focus:ring-brand-purple/20 focus:outline-none">
+                                    </label>
+
+                                    <label class="w-full flex flex-col gap-1">
+                                        <span class="font-label text-label-sm text-on-surface">التخصص الجامعي</span>
+                                        <input type="text" name="universityMajor" maxlength="80"
+                                            placeholder="مثال: إعلام آلي / علوم شرعية"
+                                            class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-low px-3 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-brand-purple focus:bg-surface-container-lowest focus:ring-2 focus:ring-brand-purple/20 focus:outline-none">
+                                    </label>
+
+                                    <label class="w-full flex flex-col gap-1">
+                                        <span class="font-label text-label-sm text-on-surface">السنة الجامعية</span>
+                                        <select name="universityYear"
+                                            class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-low px-3 py-2 font-body text-body-md text-on-surface focus:border-brand-purple focus:bg-surface-container-lowest focus:ring-2 focus:ring-brand-purple/20 focus:outline-none">
+                                            <option value="">اختر السنة الجامعية</option>
+                                            <option value="السنة الأولى ليسانس">السنة الأولى ليسانس</option>
+                                            <option value="السنة الثانية ليسانس">السنة الثانية ليسانس</option>
+                                            <option value="السنة الثالثة ليسانس">السنة الثالثة ليسانس</option>
+                                            <option value="السنة الأولى ماستر">السنة الأولى ماستر</option>
+                                            <option value="السنة الثانية ماستر">السنة الثانية ماستر</option>
+                                            <option value="طور الدكتوراه">طور الدكتوراه</option>
+                                            <option value="طالب مهندس / طب / مدرسة عليا">طالب مهندس / طب / مدرسة عليا
+                                            </option>
+                                        </select>
+                                    </label>
+
+                                    <p class="error-msg hidden font-label text-label-sm text-error" role="alert"></p>
+                                </div>
+
+                                <footer class="pt-gutter-sm border-t border-outline-variant">
+                                    <button type="button" data-action="save"
+                                        class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md bg-brand-purple text-on-brand-purple font-label text-label-lg hover:bg-primary active:scale-[0.99] transition-all">
+                                        <span class="material-symbols-outlined text-title-md"
+                                            aria-hidden="true">check</span>
+                                        <span>حفظ الإجابة</span>
+                                    </button>
+                                </footer>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6. الإقامة في المدينة (شرطية: نعم -> الحي السكني / لا -> الإقامة الجامعية) -->
+                    <div class="flip-card h-full" data-card-id="residence">
+                        <div class="flip-card-inner h-full">
+                            <div class="flip-face flip-face-front h-full"></div>
+                            <div
+                                class="flip-face flip-face-back h-full rounded-lg bg-surface-container-lowest border-2 border-brand-purple p-gutter-lg shadow-lg flex flex-col justify-between gap-gutter-md">
+                                <div class="flex flex-col gap-gutter-md">
+                                    <header class="flex items-center justify-between gap-gutter-sm">
+                                        <div class="flex items-center gap-gutter-sm">
+                                            <span
+                                                class="w-9 h-9 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center shrink-0">
+                                                <span class="material-symbols-outlined text-title-lg"
+                                                    aria-hidden="true">home</span>
+                                            </span>
+                                            <h3 class="font-title text-title-lg text-on-surface">إقامة في المدينة</h3>
+                                        </div>
+                                        <button type="button" data-action="cancel" aria-label="إغلاق البطاقة"
+                                            class="w-9 h-9 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors">
+                                            <span class="material-symbols-outlined text-title-md"
+                                                aria-hidden="true">close</span>
+                                        </button>
+                                    </header>
+
+                                    <div class="flex flex-col gap-gutter-xs">
+                                        <span class="font-label text-label-lg text-on-surface">هل تقيم في
+                                            المدينة؟</span>
+                                        <div class="grid grid-cols-2 gap-gutter-sm">
+                                            <button type="button" data-residence-choice="yes" aria-pressed="false"
+                                                class="residence-btn px-gutter-md py-2.5 rounded-DEFAULT border border-outline-variant bg-surface-container-low text-on-surface font-label text-label-lg hover:border-brand-purple transition-colors">
+                                                نعم
+                                            </button>
+                                            <button type="button" data-residence-choice="no" aria-pressed="false"
+                                                class="residence-btn px-gutter-md py-2.5 rounded-DEFAULT border border-outline-variant bg-surface-container-low text-on-surface font-label text-label-lg hover:border-brand-purple transition-colors">
+                                                لا
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- حقل الحي السكني عند اختيار نعم -->
+                                    <div id="residence-yes-box" class="hidden flex-col gap-gutter-xs">
+                                        <label class="w-full flex flex-col gap-1">
+                                            <span class="font-label text-label-sm text-primary">اسم الحي السكني</span>
+                                            <input type="text" name="neighborhood" maxlength="70"
+                                                placeholder="مثال: حي 1200 مسكن / وسط المدينة"
+                                                class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-low px-3 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-brand-purple focus:bg-surface-container-lowest focus:ring-2 focus:ring-brand-purple/20 focus:outline-none">
+                                        </label>
+                                    </div>
+
+                                    <!-- حقل الإقامة الجامعية عند اختيار لا -->
+                                    <div id="residence-no-box" class="hidden flex-col gap-gutter-xs">
+                                        <label class="w-full flex flex-col gap-1">
+                                            <span class="font-label text-label-sm text-primary">اسم الإقامة
+                                                الجامعية</span>
+                                            <input type="text" name="dormitory" maxlength="70"
+                                                placeholder="مثال: إقامة 19 ماي / إقامة الشهيد..."
+                                                class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-low px-3 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-brand-purple focus:bg-surface-container-lowest focus:ring-2 focus:ring-brand-purple/20 focus:outline-none">
+                                        </label>
+                                    </div>
+
+                                    <p class="error-msg hidden font-label text-label-sm text-error" role="alert"></p>
+                                </div>
+
+                                <footer class="pt-gutter-sm border-t border-outline-variant">
+                                    <button type="button" data-action="save"
+                                        class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md bg-brand-purple text-on-brand-purple font-label text-label-lg hover:bg-primary active:scale-[0.99] transition-all">
+                                        <span class="material-symbols-outlined text-title-md"
+                                            aria-hidden="true">check</span>
+                                        <span>حفظ الإجابة</span>
+                                    </button>
+                                </footer>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 7. حافظ لكتاب الله -->
+                    <div class="flip-card h-full" data-card-id="quranStatus">
+                        <div class="flip-card-inner h-full">
+                            <div class="flip-face flip-face-front h-full"></div>
+                            <div
+                                class="flip-face flip-face-back h-full rounded-lg bg-surface-container-lowest border-2 border-brand-purple p-gutter-lg shadow-lg flex flex-col justify-between gap-gutter-md">
+                                <div class="flex flex-col gap-gutter-md">
+                                    <header class="flex items-center justify-between gap-gutter-sm">
+                                        <div class="flex items-center gap-gutter-sm">
+                                            <span
+                                                class="w-9 h-9 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center shrink-0">
+                                                <span class="material-symbols-outlined text-title-lg"
+                                                    aria-hidden="true">menu_book</span>
+                                            </span>
+                                            <h3 class="font-title text-title-lg text-on-surface">حافظ لكتاب الله</h3>
+                                        </div>
+                                        <button type="button" data-action="cancel" aria-label="إغلاق البطاقة"
+                                            class="w-9 h-9 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors">
+                                            <span class="material-symbols-outlined text-title-md"
+                                                aria-hidden="true">close</span>
+                                        </button>
+                                    </header>
+
+                                    <div class="flex flex-col gap-2">
+                                        <span class="font-label text-label-lg text-on-surface">مقدار الحفظ من القرآن
+                                            الكريم</span>
+                                        <div class="flex flex-col gap-2" role="radiogroup" aria-label="حافظ لكتاب الله">
+                                            <label
+                                                class="flex items-center gap-2.5 p-2.5 rounded-DEFAULT border border-outline-variant bg-surface-container-low hover:border-brand-purple cursor-pointer transition-colors">
+                                                <input type="radio" name="quranLevel"
+                                                    value="حافظ لكتاب الله كاملاً (60 حزباً)"
+                                                    class="text-brand-purple focus:ring-brand-purple">
+                                                <span class="font-body text-body-md text-on-surface">نعم، حافظ لكتاب
+                                                    الله كاملاً (60 حزباً)</span>
+                                            </label>
+                                            <label
+                                                class="flex items-center gap-2.5 p-2.5 rounded-DEFAULT border border-outline-variant bg-surface-container-low hover:border-brand-purple cursor-pointer transition-colors">
+                                                <input type="radio" name="quranLevel" value="أحفظ أجزاء / أحزاباً محددة"
+                                                    class="text-brand-purple focus:ring-brand-purple">
+                                                <span class="font-body text-body-md text-on-surface">أحفظ أجزاءً /
+                                                    أحزاباً محددة</span>
+                                            </label>
+                                            <label
+                                                class="flex items-center gap-2.5 p-2.5 rounded-DEFAULT border border-outline-variant bg-surface-container-low hover:border-brand-purple cursor-pointer transition-colors">
+                                                <input type="radio" name="quranLevel" value="في بداية مسيرة الحفظ"
+                                                    class="text-brand-purple focus:ring-brand-purple">
+                                                <span class="font-body text-body-md text-on-surface">في بداية مسيرة
+                                                    الحفظ</span>
+                                            </label>
+                                        </div>
+
+                                        <div id="quran-detail-box" class="hidden mt-1">
+                                            <input type="text" name="quranAmount" maxlength="40"
+                                                placeholder="اذكر عدد الأحزاب أو الأجزاء (مثال: 15 حزباً)"
+                                                class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-low px-3 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-brand-purple focus:bg-surface-container-lowest focus:ring-2 focus:ring-brand-purple/20 focus:outline-none">
+                                        </div>
+                                    </div>
+                                    <p class="error-msg hidden font-label text-label-sm text-error" role="alert"></p>
+                                </div>
+
+                                <footer class="pt-gutter-sm border-t border-outline-variant">
+                                    <button type="button" data-action="save"
+                                        class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md bg-brand-purple text-on-brand-purple font-label text-label-lg hover:bg-primary active:scale-[0.99] transition-all">
+                                        <span class="material-symbols-outlined text-title-md"
+                                            aria-hidden="true">check</span>
+                                        <span>حفظ الإجابة</span>
+                                    </button>
+                                </footer>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 8. هواياتك (خيارات متعددة + أخرى) -->
+                    <div class="flip-card h-full" data-card-id="hobbies">
+                        <div class="flip-card-inner h-full">
+                            <div class="flip-face flip-face-front h-full"></div>
+                            <div
+                                class="flip-face flip-face-back h-full rounded-lg bg-surface-container-lowest border-2 border-brand-purple p-gutter-lg shadow-lg flex flex-col justify-between gap-gutter-md">
+                                <div class="flex flex-col gap-gutter-sm">
+                                    <header class="flex items-center justify-between gap-gutter-sm">
+                                        <div class="flex items-center gap-gutter-sm">
+                                            <span
+                                                class="w-9 h-9 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center shrink-0">
+                                                <span class="material-symbols-outlined text-title-lg"
+                                                    aria-hidden="true">interests</span>
+                                            </span>
+                                            <h3 class="font-title text-title-lg text-on-surface">هواياتك</h3>
+                                        </div>
+                                        <button type="button" data-action="cancel" aria-label="إغلاق البطاقة"
+                                            class="w-9 h-9 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors">
+                                            <span class="material-symbols-outlined text-title-md"
+                                                aria-hidden="true">close</span>
+                                        </button>
+                                    </header>
+
+                                    <span class="font-label text-label-sm text-on-surface-variant">اختر هواية واحدة أو
+                                        أكثر:</span>
+
+                                    <div class="grid grid-cols-2 gap-2 max-h-44 overflow-y-auto custom-scroll p-0.5">
+                                        <label
+                                            class="flex items-center gap-2 p-2 rounded-DEFAULT border border-outline-variant bg-surface-container-low hover:border-brand-purple cursor-pointer text-body-md">
+                                            <input type="checkbox" name="hobbyOption" value="المطالعة والقراءة"
+                                                class="rounded text-brand-purple focus:ring-brand-purple">
+                                            <span>المطالعة</span>
+                                        </label>
+                                        <label
+                                            class="flex items-center gap-2 p-2 rounded-DEFAULT border border-outline-variant bg-surface-container-low hover:border-brand-purple cursor-pointer text-body-md">
+                                            <input type="checkbox" name="hobbyOption" value="الكتابة والإلقاء"
+                                                class="rounded text-brand-purple focus:ring-brand-purple">
+                                            <span>الكتابة والإلقاء</span>
+                                        </label>
+                                        <label
+                                            class="flex items-center gap-2 p-2 rounded-DEFAULT border border-outline-variant bg-surface-container-low hover:border-brand-purple cursor-pointer text-body-md">
+                                            <input type="checkbox" name="hobbyOption" value="البرمجة والتصميم"
+                                                class="rounded text-brand-purple focus:ring-brand-purple">
+                                            <span>البرمجة والتصميم</span>
+                                        </label>
+                                        <label
+                                            class="flex items-center gap-2 p-2 rounded-DEFAULT border border-outline-variant bg-surface-container-low hover:border-brand-purple cursor-pointer text-body-md">
+                                            <input type="checkbox" name="hobbyOption" value="الرياضة"
+                                                class="rounded text-brand-purple focus:ring-brand-purple">
+                                            <span>الرياضة</span>
+                                        </label>
+                                        <label
+                                            class="flex items-center gap-2 p-2 rounded-DEFAULT border border-outline-variant bg-surface-container-low hover:border-brand-purple cursor-pointer text-body-md">
+                                            <input type="checkbox" name="hobbyOption" value="العمل التطوعي"
+                                                class="rounded text-brand-purple focus:ring-brand-purple">
+                                            <span>العمل التطوعي</span>
+                                        </label>
+                                        <label
+                                            class="flex items-center gap-2 p-2 rounded-DEFAULT border border-outline-variant bg-surface-container-low hover:border-brand-purple cursor-pointer text-body-md">
+                                            <input type="checkbox" id="hobby-other-check" name="hobbyOption"
+                                                value="أخرى" class="rounded text-brand-purple focus:ring-brand-purple">
+                                            <span class="font-bold text-primary">أخرى...</span>
+                                        </label>
+                                    </div>
+
+                                    <div id="hobby-other-box" class="hidden mt-1">
+                                        <input type="text" name="hobbyOtherText" maxlength="80"
+                                            placeholder="اذكر هواياتك الأخرى هنا..."
+                                            class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-low px-3 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-brand-purple focus:bg-surface-container-lowest focus:ring-2 focus:ring-brand-purple/20 focus:outline-none">
+                                    </div>
+
+                                    <p class="error-msg hidden font-label text-label-sm text-error" role="alert"></p>
+                                </div>
+
+                                <footer class="pt-gutter-sm border-t border-outline-variant">
+                                    <button type="button" data-action="save"
+                                        class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md bg-brand-purple text-on-brand-purple font-label text-label-lg hover:bg-primary active:scale-[0.99] transition-all">
+                                        <span class="material-symbols-outlined text-title-md"
+                                            aria-hidden="true">check</span>
+                                        <span>حفظ الإجابة</span>
+                                    </button>
+                                </footer>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 9. معلومات التواصل (رقم الهاتف، البريد الإلكتروني، الفايس) -->
+                    <div class="flip-card h-full" data-card-id="contactInfo">
+                        <div class="flip-card-inner h-full">
+                            <div class="flip-face flip-face-front h-full"></div>
+                            <div
+                                class="flip-face flip-face-back h-full rounded-lg bg-surface-container-lowest border-2 border-brand-purple p-gutter-lg shadow-lg flex flex-col justify-between gap-gutter-md">
+                                <div class="flex flex-col gap-gutter-sm">
+                                    <header class="flex items-center justify-between gap-gutter-sm">
+                                        <div class="flex items-center gap-gutter-sm">
+                                            <span
+                                                class="w-9 h-9 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center shrink-0">
+                                                <span class="material-symbols-outlined text-title-lg"
+                                                    aria-hidden="true">contact_phone</span>
+                                            </span>
+                                            <h3 class="font-title text-title-lg text-on-surface">معلومات التواصل</h3>
+                                        </div>
+                                        <button type="button" data-action="cancel" aria-label="إغلاق البطاقة"
+                                            class="w-9 h-9 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors">
+                                            <span class="material-symbols-outlined text-title-md"
+                                                aria-hidden="true">close</span>
+                                        </button>
+                                    </header>
+
+                                    <label class="w-full flex flex-col gap-1">
+                                        <span class="font-label text-label-sm text-on-surface">رقم الهاتف</span>
+                                        <input type="tel" name="phone" maxlength="20" inputmode="tel" dir="ltr"
+                                            placeholder="0550 00 00 00"
+                                            class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-low px-3 py-2 font-body text-body-md text-on-surface text-left tabular-nums placeholder:text-on-surface-variant focus:border-brand-purple focus:bg-surface-container-lowest focus:ring-2 focus:ring-brand-purple/20 focus:outline-none">
+                                    </label>
+
+                                    <label class="w-full flex flex-col gap-1">
+                                        <span class="font-label text-label-sm text-on-surface">البريد الإلكتروني</span>
+                                        <input type="email" name="email" maxlength="100" inputmode="email" dir="ltr"
+                                            autocomplete="email" placeholder="student@university.edu"
+                                            class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-low px-3 py-2 font-body text-body-md text-on-surface text-left placeholder:text-on-surface-variant focus:border-brand-purple focus:bg-surface-container-lowest focus:ring-2 focus:ring-brand-purple/20 focus:outline-none">
+                                    </label>
+
+                                    <label class="w-full flex flex-col gap-1">
+                                        <span class="font-label text-label-sm text-on-surface">حساب أو رابط الفايس
+                                            (Facebook)</span>
+                                        <input type="text" name="facebook" maxlength="120"
+                                            placeholder="اسم الحساب أو رابط فيسبوك"
+                                            class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-low px-3 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-brand-purple focus:bg-surface-container-lowest focus:ring-2 focus:ring-brand-purple/20 focus:outline-none">
+                                    </label>
+
+                                    <p class="error-msg hidden font-label text-label-sm text-error" role="alert"></p>
+                                </div>
+
+                                <footer class="pt-gutter-sm border-t border-outline-variant">
+                                    <button type="button" data-action="save"
+                                        class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md bg-brand-purple text-on-brand-purple font-label text-label-lg hover:bg-primary active:scale-[0.99] transition-all">
+                                        <span class="material-symbols-outlined text-title-md"
+                                            aria-hidden="true">check</span>
+                                        <span>حفظ الإجابة</span>
+                                    </button>
+                                </footer>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 10. موضوع منبر الطالب -->
+                    <div class="flip-card h-full" data-card-id="podiumTopic">
+                        <div class="flip-card-inner h-full">
+                            <div class="flip-face flip-face-front h-full"></div>
+                            <div
+                                class="flip-face flip-face-back h-full rounded-lg bg-surface-container-lowest border-2 border-brand-purple p-gutter-lg shadow-lg flex flex-col justify-between gap-gutter-md">
+                                <div class="flex flex-col gap-gutter-md">
+                                    <header class="flex items-center justify-between gap-gutter-sm">
+                                        <div class="flex items-center gap-gutter-sm">
+                                            <span
+                                                class="w-9 h-9 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center shrink-0">
+                                                <span class="material-symbols-outlined text-title-lg"
+                                                    aria-hidden="true">campaign</span>
+                                            </span>
+                                            <h3 class="font-title text-title-lg text-on-surface">موضوع منبر الطالب</h3>
+                                        </div>
+                                        <button type="button" data-action="cancel" aria-label="إغلاق البطاقة"
+                                            class="w-9 h-9 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors">
+                                            <span class="material-symbols-outlined text-title-md"
+                                                aria-hidden="true">close</span>
+                                        </button>
+                                    </header>
+
+                                    <label class="w-full flex flex-col gap-gutter-xs">
+                                        <span class="font-label text-label-lg text-on-surface">عنوان الموضوع أو المداخلة
+                                            المقترحة</span>
+                                        <input type="text" name="podiumTopic" maxlength="120"
+                                            placeholder="مثال: مهارات إدارة الوقت في الحياة الجامعية"
+                                            class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-low px-gutter-md py-2.5 font-body text-body-lg text-on-surface placeholder:text-on-surface-variant focus:border-brand-purple focus:bg-surface-container-lowest focus:ring-2 focus:ring-brand-purple/20 focus:outline-none">
+                                        <span class="font-label text-label-sm text-on-surface-variant">الموضوع الذي ترغب
+                                            في طرحه أو مناقشته</span>
+                                    </label>
+                                    <p class="error-msg hidden font-label text-label-sm text-error" role="alert"></p>
+                                </div>
+
+                                <footer class="pt-gutter-sm border-t border-outline-variant">
+                                    <button type="button" data-action="save"
+                                        class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md bg-brand-purple text-on-brand-purple font-label text-label-lg hover:bg-primary active:scale-[0.99] transition-all">
+                                        <span class="material-symbols-outlined text-title-md"
+                                            aria-hidden="true">check</span>
+                                        <span>حفظ الإجابة</span>
+                                    </button>
+                                </footer>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 11. ملاحظات أو أفكار تفيدنا بها -->
+                    <div class="flip-card h-full sm:col-span-2" data-card-id="notes">
+                        <div class="flip-card-inner h-full">
+                            <div class="flip-face flip-face-front h-full"></div>
+                            <div
+                                class="flip-face flip-face-back h-full rounded-lg bg-surface-container-lowest border-2 border-brand-purple p-gutter-lg shadow-lg flex flex-col justify-between gap-gutter-md">
+                                <div class="flex flex-col gap-gutter-md">
+                                    <header class="flex items-center justify-between gap-gutter-sm">
+                                        <div class="flex items-center gap-gutter-sm">
+                                            <span
+                                                class="w-9 h-9 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center shrink-0">
+                                                <span class="material-symbols-outlined text-title-lg"
+                                                    aria-hidden="true">lightbulb</span>
+                                            </span>
+                                            <h3 class="font-title text-title-lg text-on-surface">ملاحظات أو أفكار تفيدنا
+                                                بها</h3>
+                                        </div>
+                                        <button type="button" data-action="cancel" aria-label="إغلاق البطاقة"
+                                            class="w-9 h-9 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors">
+                                            <span class="material-symbols-outlined text-title-md"
+                                                aria-hidden="true">close</span>
+                                        </button>
+                                    </header>
+
+                                    <label class="w-full flex flex-col gap-gutter-xs">
+                                        <span class="font-label text-label-lg text-on-surface">شاركنا مقترحاتك لتطوير
+                                            منبر الطالب</span>
+                                        <textarea name="notes" rows="3" maxlength="500"
+                                            placeholder="اكتب أي فكرة إبداعية، اقتراح تنظيمي، أو ملاحظة تود إضافتها (اختياري - يمكنك كتابة لا يوجد)..."
+                                            class="w-full rounded-DEFAULT border border-outline-variant bg-surface-container-low px-gutter-md py-2.5 font-body text-body-lg text-on-surface placeholder:text-on-surface-variant focus:border-brand-purple focus:bg-surface-container-lowest focus:ring-2 focus:ring-brand-purple/20 focus:outline-none"></textarea>
+                                    </label>
+                                    <p class="error-msg hidden font-label text-label-sm text-error" role="alert"></p>
+                                </div>
+
+                                <footer class="pt-gutter-sm border-t border-outline-variant">
+                                    <button type="button" data-action="save"
+                                        class="w-full sm:w-auto sm:min-w-[220px] inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md bg-brand-purple text-on-brand-purple font-label text-label-lg hover:bg-primary active:scale-[0.99] transition-all">
+                                        <span class="material-symbols-outlined text-title-md"
+                                            aria-hidden="true">check</span>
+                                        <span>حفظ الإجابة</span>
+                                    </button>
+                                </footer>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Final Submission Bar -->
+            <section
+                class="rounded-lg bg-surface-container-lowest border border-outline-variant p-gutter-lg shadow-sm flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+                <div class="text-center sm:text-right">
+                    <h3 class="font-title text-title-lg text-on-surface">جاهز لإرسال استمارتك؟</h3>
+                    <p id="submit-hint" class="font-body text-body-md text-on-surface-variant">يرجى إكمال جميع البطاقات
+                        الـ 11 لتفعيل زر الإرسال النهائي.</p>
+                </div>
+
+                <div class="flex items-center gap-3 w-full sm:w-auto">
+                    <button type="button" id="reset-desktop-btn"
+                        class="hidden sm:inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-md border border-outline-variant text-on-surface-variant hover:bg-surface-container font-label text-label-lg transition-colors">
+                        <span class="material-symbols-outlined text-title-md">restart_alt</span>
+                        <span>مسح الكل</span>
+                    </button>
+
+                    <button type="button" id="submit-form-btn" disabled
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3 rounded-md bg-brand-green text-on-brand-green font-label text-label-lg shadow-sm disabled:opacity-45 disabled:cursor-not-allowed hover:brightness-95 active:scale-[0.99] transition-all">
+                        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">send</span>
+                        <span id="submit-btn-text">إرسال البيانات إلى المنبر</span>
+                    </button>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="border-t border-outline-variant bg-surface-container-low py-gutter-md text-center">
+            <p class="font-body text-label-sm text-on-surface-variant">منبر الطالب الجامعي &copy; 2026 — جميع البيانات
+                محفوظة بسرية تامة</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" role="status" aria-live="polite"
+        class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 px-5 py-3 rounded-full shadow-xl font-label text-label-lg transition-all">
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * ضع رابط النشر (Web App URL) الخاص بـ Google Apps Script هنا:
+         * ============================================================================
+         */
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz52-3pGIB5YzF0C-CPxPCk51mT7aw9-2yXSKuC6aeXQZeTaSh8nOYgeew1XaGfgnMW/exec';
+
+        // تعريف بيانات البطاقات الـ 11
+        const CARD_META = {
+            fullName: { number: '01', title: 'الاسم الثلاثي', icon: 'badge' },
+            lastName: { number: '02', title: 'اللقب', icon: 'person' },
+            birthYear: { number: '03', title: 'سنة الميلاد', icon: 'cake' },
+            birthPlace: { number: '04', title: 'مكان الميلاد', icon: 'location_on' },
+            universityInfo: { number: '05', title: 'المسار الجامعي', icon: 'account_balance' },
+            residence: { number: '06', title: 'إقامة في المدينة', icon: 'home' },
+            quranStatus: { number: '07', title: 'حافظ لكتاب الله', icon: 'menu_book' },
+            hobbies: { number: '08', title: 'هواياتك', icon: 'interests' },
+            contactInfo: { number: '09', title: 'معلومات التواصل', icon: 'contact_phone' },
+            podiumTopic: { number: '10', title: 'موضوع منبر الطالب', icon: 'campaign' },
+            notes: { number: '11', title: 'ملاحظات أو أفكار', icon: 'lightbulb' }
+        };
+
+        const STORAGE_KEY = 'student_podium_form_v2';
+        let formState = loadSavedState();
+        let residenceChoice = formState.residence?.choice || '';
+
+        // دالة تعقيم النصوص لمنع هجمات XSS
+        function sanitizeText(str) {
+            if (typeof str !== 'string') return '';
+            return str
+                .replace(/[<>]/g, '')
+                .replace(/[\u0000-\u001F\u007F]/g, '')
+                .trim();
+        }
+
+        function loadSavedState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch {
+                return {};
+            }
+        }
+
+        function persistState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(formState));
+            } catch (e) {
+                console.warn('LocalStorage unavailable');
+            }
+        }
+
+        function renderCardFront(cardEl) {
+            const id = cardEl.dataset.cardId;
+            const meta = CARD_META[id];
+            const front = cardEl.querySelector('.flip-face-front');
+            const savedData = formState[id];
+
+            front.innerHTML = '';
+
+            const wrapper = document.createElement('button');
+            wrapper.type = 'button';
+            wrapper.setAttribute('aria-label', `بطاقة ${meta.title} - اضغط للفتح أو التعديل`);
+
+            if (!savedData) {
+                wrapper.className = 'w-full h-full min-h-[220px] rounded-lg bg-brand-purple card-pattern text-on-brand-purple p-gutter-lg shadow-md hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 flex flex-col items-center justify-center text-center gap-3 cursor-pointer border-2 border-primary focus:outline-none focus:ring-4 focus:ring-brand-purple/30 group';
+
+                const topBadge = document.createElement('span');
+                topBadge.className = 'px-3 py-0.5 rounded-full bg-white/15 text-white font-label text-label-sm tabular-nums';
+                topBadge.textContent = `بطاقة ${meta.number}`;
+
+                const iconBox = document.createElement('div');
+                iconBox.className = 'w-14 h-14 rounded-xl bg-white/15 flex items-center justify-center group-hover:scale-110 transition-transform';
+                iconBox.innerHTML = `<span class="material-symbols-outlined text-3xl" aria-hidden="true">${meta.icon}</span>`;
+
+                const title = document.createElement('h3');
+                title.className = 'font-title text-title-lg text-white';
+                title.textContent = meta.title;
+
+                const cta = document.createElement('span');
+                cta.className = 'inline-flex items-center gap-1 text-label-sm text-primary-soft font-label mt-1';
+                cta.innerHTML = `<span class="material-symbols-outlined text-base">touch_app</span><span>اضغط لقلب البطاقة والإجابة</span>`;
+
+                wrapper.append(topBadge, iconBox, title, cta);
+            } else {
+                wrapper.className = 'w-full h-full min-h-[220px] rounded-lg bg-surface-container-lowest border-2 border-brand-green p-gutter-lg shadow-sm hover:shadow-md hover:border-secondary transition-all duration-200 flex flex-col justify-between text-right gap-3 cursor-pointer focus:outline-none focus:ring-4 focus:ring-brand-green/30 group';
+
+                const header = document.createElement('div');
+                header.className = 'w-full flex items-center justify-between gap-2 pb-2 border-b border-outline-variant/60';
+
+                const titleWrap = document.createElement('div');
+                titleWrap.className = 'flex items-center gap-2';
+                titleWrap.innerHTML = `
+          <span class="w-8 h-8 rounded-md bg-secondary-soft text-secondary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">${meta.icon}</span>
+          </span>
+          <span class="font-title text-title-md text-on-surface">${meta.title}</span>
+        `;
+
+                const statusBadge = document.createElement('span');
+                statusBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-soft text-on-secondary-soft font-label text-label-sm shrink-0';
+                statusBadge.innerHTML = `<span class="material-symbols-outlined text-sm text-secondary" style="font-variation-settings: 'FILL' 1;">check_circle</span><span>تم الحفظ</span>`;
+
+                header.append(titleWrap, statusBadge);
+
+                const body = document.createElement('div');
+                body.className = 'w-full flex-1 flex flex-col justify-center py-1';
+
+                const answerText = document.createElement('p');
+                answerText.className = 'font-body text-body-lg font-semibold text-on-surface break-words leading-relaxed whitespace-pre-line';
+                answerText.textContent = savedData.display;
+
+                body.appendChild(answerText);
+
+                const footer = document.createElement('div');
+                footer.className = 'w-full pt-2 border-t border-outline-variant/40 flex items-center justify-between text-primary font-label text-label-sm';
+                footer.innerHTML = `
+          <span class="text-on-surface-variant">بطاقة ${meta.number}</span>
+          <span class="inline-flex items-center gap-1 group-hover:underline">
+            <span class="material-symbols-outlined text-base">edit</span>
+            <span>تعديل الإجابة</span>
+          </span>
+        `;
+
+                wrapper.append(header, body, footer);
+            }
+
+            wrapper.addEventListener('click', () => openCard(cardEl));
+            front.appendChild(wrapper);
+        }
+
+        function openCard(cardEl) {
+            document.querySelectorAll('.flip-card.is-flipped').forEach(other => {
+                if (other !== cardEl) other.classList.remove('is-flipped');
+            });
+
+            populateBackInputs(cardEl);
+            clearError(cardEl);
+            cardEl.classList.add('is-flipped');
+
+            setTimeout(() => {
+                const firstInput = cardEl.querySelector('input:not([type="hidden"]), select, textarea');
+                if (firstInput && window.innerWidth > 640) firstInput.focus();
+            }, 300);
+        }
+
+        function closeCard(cardEl) {
+            cardEl.classList.remove('is-flipped');
+            clearError(cardEl);
+        }
+
+        function showError(cardEl, msg) {
+            const err = cardEl.querySelector('.error-msg');
+            err.textContent = msg;
+            err.classList.remove('hidden');
+        }
+
+        function clearError(cardEl) {
+            const err = cardEl.querySelector('.error-msg');
+            err.textContent = '';
+            err.classList.add('hidden');
+        }
+
+        function populateBackInputs(cardEl) {
+            const id = cardEl.dataset.cardId;
+            const saved = formState[id];
+            if (!saved) return;
+
+            if (id === 'fullName' || id === 'lastName' || id === 'birthYear' || id === 'birthPlace' || id === 'podiumTopic' || id === 'notes') {
+                const input = cardEl.querySelector(`[name="${id}"]`);
+                if (input) input.value = saved.raw || '';
+            } else if (id === 'universityInfo') {
+                cardEl.querySelector('[name="universityName"]').value = saved.universityName || '';
+                cardEl.querySelector('[name="universityMajor"]').value = saved.universityMajor || '';
+                cardEl.querySelector('[name="universityYear"]').value = saved.universityYear || '';
+            } else if (id === 'residence') {
+                setResidenceUI(saved.choice);
+                if (saved.choice === 'yes') {
+                    cardEl.querySelector('[name="neighborhood"]').value = saved.detail || '';
+                } else if (saved.choice === 'no') {
+                    cardEl.querySelector('[name="dormitory"]').value = saved.detail || '';
+                }
+            } else if (id === 'quranStatus') {
+                const radios = cardEl.querySelectorAll('[name="quranLevel"]');
+                radios.forEach(r => { r.checked = (r.value === saved.level); });
+                toggleQuranDetailBox(saved.level);
+                cardEl.querySelector('[name="quranAmount"]').value = saved.amount || '';
+            } else if (id === 'hobbies') {
+                const selected = saved.selected || [];
+                cardEl.querySelectorAll('[name="hobbyOption"]').forEach(cb => {
+                    cb.checked = selected.includes(cb.value);
+                });
+                const hasOther = selected.includes('أخرى');
+                document.getElementById('hobby-other-box').classList.toggle('hidden', !hasOther);
+                cardEl.querySelector('[name="hobbyOtherText"]').value = saved.otherText || '';
+            } else if (id === 'contactInfo') {
+                cardEl.querySelector('[name="phone"]').value = saved.phone || '';
+                cardEl.querySelector('[name="email"]').value = saved.email || '';
+                cardEl.querySelector('[name="facebook"]').value = saved.facebook || '';
+            }
+        }
+
+        function saveCard(cardEl) {
+            const id = cardEl.dataset.cardId;
+            clearError(cardEl);
+
+            if (id === 'fullName') {
+                const val = sanitizeText(cardEl.querySelector('[name="fullName"]').value);
+                if (val.split(/\s+/).length < 2 || val.length < 5) {
+                    return showError(cardEl, 'يرجى إدخال الاسم الثلاثي بشكل صحيح (كلمتين على الأقل).');
+                }
+                formState.fullName = { raw: val, display: val };
+            }
+
+            else if (id === 'lastName') {
+                const val = sanitizeText(cardEl.querySelector('[name="lastName"]').value);
+                if (val.length < 2) {
+                    return showError(cardEl, 'يرجى إدخال اللقب.');
+                }
+                formState.lastName = { raw: val, display: val };
+            }
+
+            else if (id === 'birthYear') {
+                const raw = cardEl.querySelector('[name="birthYear"]').value.trim();
+                const year = parseInt(raw, 10);
+                if (!/^\d{4}$/.test(raw) || year < 1960 || year > 2015) {
+                    return showError(cardEl, 'يرجى إدخال سنة ميلاد صحيحة مكونة من 4 أرقام (1960 - 2015).');
+                }
+                formState.birthYear = { raw: String(year), display: `${year} م` };
+            }
+
+            else if (id === 'birthPlace') {
+                const val = sanitizeText(cardEl.querySelector('[name="birthPlace"]').value);
+                if (val.length < 2) {
+                    return showError(cardEl, 'يرجى إدخال مكان الميلاد.');
+                }
+                formState.birthPlace = { raw: val, display: val };
+            }
+
+            else if (id === 'universityInfo') {
+                const universityName = sanitizeText(cardEl.querySelector('[name="universityName"]').value);
+                const universityMajor = sanitizeText(cardEl.querySelector('[name="universityMajor"]').value);
+                const universityYear = sanitizeText(cardEl.querySelector('[name="universityYear"]').value);
+
+                if (!universityName || !universityMajor || !universityYear) {
+                    return showError(cardEl, 'يرجى ملء اسم الجامعة والتخصص واختيار السنة الجامعية.');
+                }
+                formState.universityInfo = {
+                    universityName,
+                    universityMajor,
+                    universityYear,
+                    display: `${universityYear} — ${universityMajor} (${universityName})`
+                };
+            }
+
+            else if (id === 'residence') {
+                if (!residenceChoice) {
+                    return showError(cardEl, 'يرجى اختيار (نعم) أو (لا) أولاً.');
+                }
+                if (residenceChoice === 'yes') {
+                    const neighborhood = sanitizeText(cardEl.querySelector('[name="neighborhood"]').value);
+                    if (neighborhood.length < 2) {
+                        return showError(cardEl, 'يرجى كتابة اسم الحي السكني.');
+                    }
+                    formState.residence = {
+                        choice: 'yes',
+                        detail: neighborhood,
+                        display: `نعم — حي: ${neighborhood}`
+                    };
+                } else {
+                    const dormitory = sanitizeText(cardEl.querySelector('[name="dormitory"]').value);
+                    if (dormitory.length < 2) {
+                        return showError(cardEl, 'يرجى كتابة اسم الإقامة الجامعية.');
+                    }
+                    formState.residence = {
+                        choice: 'no',
+                        detail: dormitory,
+                        display: `لا — إقامة جامعية: ${dormitory}`
+                    };
+                }
+            }
+
+            else if (id === 'quranStatus') {
+                const checked = cardEl.querySelector('[name="quranLevel"]:checked');
+                if (!checked) {
+                    return showError(cardEl, 'يرجى اختيار مقدار الحفظ.');
+                }
+                const level = checked.value;
+                const amount = sanitizeText(cardEl.querySelector('[name="quranAmount"]').value);
+                if (level === 'أحفظ أجزاء / أحزاباً محددة' && !amount) {
+                    return showError(cardEl, 'يرجى تحديد عدد الأحزاب أو الأجزاء المحفوظة.');
+                }
+                const display = amount ? `${level} (${amount})` : level;
+                formState.quranStatus = { level, amount, display };
+            }
+
+            else if (id === 'hobbies') {
+                const checkboxes = Array.from(cardEl.querySelectorAll('[name="hobbyOption"]:checked'));
+                if (checkboxes.length === 0) {
+                    return showError(cardEl, 'يرجى اختيار هواية واحدة على الأقل.');
+                }
+                const selected = checkboxes.map(cb => cb.value);
+                const otherText = sanitizeText(cardEl.querySelector('[name="hobbyOtherText"]').value);
+
+                if (selected.includes('أخرى') && otherText.length < 2) {
+                    return showError(cardEl, 'يرجى كتابة هوايتك في حقل (أخرى).');
+                }
+
+                const finalList = selected.map(item => item === 'أخرى' ? otherText : item);
+                formState.hobbies = {
+                    selected,
+                    otherText,
+                    display: finalList.join('، ')
+                };
+            }
+
+            else if (id === 'contactInfo') {
+                const phone = sanitizeText(cardEl.querySelector('[name="phone"]').value);
+                const email = sanitizeText(cardEl.querySelector('[name="email"]').value);
+                const facebook = sanitizeText(cardEl.querySelector('[name="facebook"]').value);
+
+                const cleanPhone = phone.replace(/[\s\-().]/g, '');
+                if (!/^\+?\d{8,15}$/.test(cleanPhone)) {
+                    return showError(cardEl, 'يرجى إدخال رقم هاتف صحيح (8 إلى 15 رقماً).');
+                }
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+                    return showError(cardEl, 'يرجى إدخال بريد إلكتروني صحيح.');
+                }
+                if (facebook.length < 2) {
+                    return showError(cardEl, 'يرجى إدخال اسم حساب أو رابط الفايس.');
+                }
+
+                formState.contactInfo = {
+                    phone,
+                    email,
+                    facebook,
+                    display: `الهاتف: ${phone}\nالبريد: ${email}\nالفايس: ${facebook}`
+                };
+            }
+
+            else if (id === 'podiumTopic') {
+                const val = sanitizeText(cardEl.querySelector('[name="podiumTopic"]').value);
+                if (val.length < 3) {
+                    return showError(cardEl, 'يرجى كتابة عنوان موضوع منبر الطالب.');
+                }
+                formState.podiumTopic = { raw: val, display: val };
+            }
+
+            else if (id === 'notes') {
+                const val = sanitizeText(cardEl.querySelector('[name="notes"]').value);
+                const finalVal = val.length > 0 ? val : 'لا توجد ملاحظات إضافية';
+                formState.notes = { raw: val, display: finalVal };
+            }
+
+            persistState();
+            renderCardFront(cardEl);
+            closeCard(cardEl);
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const total = Object.keys(CARD_META).length;
+            const completed = Object.keys(CARD_META).filter(key => Boolean(formState[key])).length;
+            const percent = Math.round((completed / total) * 100);
+
+            document.getElementById('progress-text').textContent = `${completed} من ${total}`;
+            document.getElementById('progress-percent').textContent = `${percent}%`;
+            document.getElementById('progress-bar-fill').style.width = `${percent}%`;
+            document.getElementById('progress-bar-container').setAttribute('aria-valuenow', completed);
+
+            const submitBtn = document.getElementById('submit-form-btn');
+            const submitHint = document.getElementById('submit-hint');
+
+            if (completed === total) {
+                submitBtn.disabled = false;
+                submitHint.textContent = 'اكتملت جميع البطاقات الـ 11 بنجاح! اضغط لإرسال بياناتك الآن.';
+                submitHint.classList.remove('text-on-surface-variant');
+                submitHint.classList.add('text-secondary', 'font-semibold');
+            } else {
+                submitBtn.disabled = true;
+                submitHint.textContent = `متبقي ${total - completed} بطاقات غير مكتملة لتفعيل زر الإرسال.`;
+                submitHint.classList.add('text-on-surface-variant');
+                submitHint.classList.remove('text-secondary', 'font-semibold');
+            }
+        }
+
+        function setResidenceUI(choice) {
+            residenceChoice = choice;
+            const yesBox = document.getElementById('residence-yes-box');
+            const noBox = document.getElementById('residence-no-box');
+
+            document.querySelectorAll('.residence-btn').forEach(btn => {
+                const isSelected = btn.dataset.residenceChoice === choice;
+                btn.setAttribute('aria-pressed', String(isSelected));
+                btn.classList.toggle('bg-brand-purple', isSelected);
+                btn.classList.toggle('text-on-brand-purple', isSelected);
+                btn.classList.toggle('border-brand-purple', isSelected);
+                btn.classList.toggle('bg-surface-container-low', !isSelected);
+                btn.classList.toggle('text-on-surface', !isSelected);
+            });
+
+            if (choice === 'yes') {
+                yesBox.classList.remove('hidden');
+                yesBox.classList.add('flex');
+                noBox.classList.add('hidden');
+                noBox.classList.remove('flex');
+            } else if (choice === 'no') {
+                noBox.classList.remove('hidden');
+                noBox.classList.add('flex');
+                yesBox.classList.add('hidden');
+                yesBox.classList.remove('flex');
+            }
+        }
+
+        function toggleQuranDetailBox(level) {
+            const box = document.getElementById('quran-detail-box');
+            if (level === 'أحفظ أجزاء / أحزاباً محددة') {
+                box.classList.remove('hidden');
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-6 py-3.5 rounded-full shadow-xl font-label text-label-lg transition-all';
+            if (type === 'error') {
+                toast.classList.add('bg-error', 'text-on-error');
+            } else {
+                toast.classList.add('bg-secondary', 'text-on-secondary');
+            }
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 4500);
+        }
+
+        async function submitToGoogleSheets() {
+            const submitBtn = document.getElementById('submit-form-btn');
+            const btnText = document.getElementById('submit-btn-text');
+
+            if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes('YOUR_GOOGLE_APPS_SCRIPT')) {
+                showToast('تنبيه للمطور: يرجى وضع رابط Google Apps Script في الكود أولاً.', 'error');
+                return;
+            }
+
+            const payload = {
+                timestamp: new Date().toISOString(),
+                fullName: formState.fullName.raw,
+                lastName: formState.lastName.raw,
+                birthYear: formState.birthYear.raw,
+                birthPlace: formState.birthPlace.raw,
+                universityName: formState.universityInfo.universityName,
+                universityMajor: formState.universityInfo.universityMajor,
+                universityYear: formState.universityInfo.universityYear,
+                livesInCity: formState.residence.choice === 'yes' ? 'نعم' : 'لا',
+                residenceDetail: formState.residence.detail,
+                quranStatus: formState.quranStatus.display,
+                hobbies: formState.hobbies.display,
+                phone: formState.contactInfo.phone,
+                email: formState.contactInfo.email,
+                facebook: formState.contactInfo.facebook,
+                podiumTopic: formState.podiumTopic.raw,
+                notes: formState.notes.display
+            };
+
+            submitBtn.disabled = true;
+            btnText.textContent = 'جاري الإرسال بأمان...';
+
+            try {
+                await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+
+                showToast('تم تسجيل بياناتك بنجاح في جدول منبر الطالب!', 'success');
+                btnText.textContent = 'تم الإرسال بنجاح ✓';
+            } catch (error) {
+                console.error('Submission error:', error);
+                showToast('حدث خطأ في الاتصال، يرجى المحاولة مرة أخرى.', 'error');
+                submitBtn.disabled = false;
+                btnText.textContent = 'إرسال البيانات إلى المنبر';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.flip-card').forEach(cardEl => {
+                renderCardFront(cardEl);
+
+                cardEl.querySelector('[data-action="save"]').addEventListener('click', () => saveCard(cardEl));
+                cardEl.querySelector('[data-action="cancel"]').addEventListener('click', () => closeCard(cardEl));
+
+                cardEl.querySelectorAll('input').forEach(inp => {
+                    inp.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            saveCard(cardEl);
+                        }
+                    });
+                });
+            });
+
+            document.querySelectorAll('.residence-btn').forEach(btn => {
+                btn.addEventListener('click', () => setResidenceUI(btn.dataset.residenceChoice));
+            });
+
+            document.querySelectorAll('[name="quranLevel"]').forEach(radio => {
+                radio.addEventListener('change', (e) => toggleQuranDetailBox(e.target.value));
+            });
+
+            const otherCheck = document.getElementById('hobby-other-check');
+            otherCheck.addEventListener('change', () => {
+                const box = document.getElementById('hobby-other-box');
+                box.classList.toggle('hidden', !otherCheck.checked);
+                if (otherCheck.checked) {
+                    box.querySelector('input').focus();
+                }
+            });
+
+            const handleReset = () => {
+                if (confirm('هل أنت متأكد من مسح جميع الإجابات والبدء من جديد؟')) {
+                    formState = {};
+                    residenceChoice = '';
+                    localStorage.removeItem(STORAGE_KEY);
+                    document.querySelectorAll('input[type="text"], input[type="number"], input[type="tel"], input[type="email"], textarea, select').forEach(el => el.value = '');
+                    document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(el => el.checked = false);
+                    document.querySelectorAll('.flip-card').forEach(c => {
+                        c.classList.remove('is-flipped');
+                        renderCardFront(c);
+                    });
+                    updateProgress();
+                    showToast('تم مسح جميع البيانات وإعادة ضبط البطاقات.');
+                }
+            };
+
+            document.getElementById('reset-all-btn').addEventListener('click', handleReset);
+            document.getElementById('reset-desktop-btn').addEventListener('click', handleReset);
+            document.getElementById('submit-form-btn').addEventListener('click', submitToGoogleSheets);
+
+            updateProgress();
+        });
+    </script>
+</body>
+
+</html>
