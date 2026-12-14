@@ -1424,13 +1424,13 @@
                     body: JSON.stringify(payload)
                 });
 
-                showToast('تم تسجيل بياناتك بنجاح في جدول منبر الطالب!', 'success');
+                showToast('تم تسجيل بياناتك بنجاح!', 'success');
                 btnText.textContent = 'تم الإرسال بنجاح ✓';
             } catch (error) {
                 console.error('Submission error:', error);
                 showToast('حدث خطأ في الاتصال، يرجى المحاولة مرة أخرى.', 'error');
                 submitBtn.disabled = false;
-                btnText.textContent = 'إرسال البيانات إلى المنبر';
+                btnText.textContent = 'إرسال البيانات ';
             }
         }
 
